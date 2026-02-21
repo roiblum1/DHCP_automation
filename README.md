@@ -73,7 +73,9 @@ Interactive API docs are available at `http(s)://<server>:<port>/docs`.
 | `POST` | `/scopes` | Create scope with DNS, exclusions, failover |
 | `GET` | `/scopes` | List all scopes |
 | `GET` | `/scopes/{scope_id}` | Get scope details |
+| `GET` | `/scopes/{scope_id}/exists` | Check if a scope exists for a segment → `true`/`false` |
 | `DELETE` | `/scopes/{scope_id}` | Remove a scope |
+| `PATCH` | `/scopes/{scope_id}/dns` | Update DNS servers / domain suffix for a scope |
 | `POST` | `/scopes/{scope_id}/exclusions` | Add exclusion range |
 | `DELETE` | `/scopes/{scope_id}/exclusions` | Remove exclusion range |
 | `GET` | `/failover` | List failover relationships |
@@ -95,10 +97,48 @@ Interactive API docs are available at `http(s)://<server>:<port>/docs`.
 DNS, exclusions, and failover defaults are applied from `config.py` when omitted.
 See [`example_requests.json`](example_requests.json) for full examples.
 
+### Check if a scope exists
+
+```
+GET /scopes/10.20.120.0/exists
+```
+
+```json
+{ "scope_id": "10.20.120.0", "exists": true }
+```
+
+Returns `exists: false` when the scope is not found. Returns `503` only if PowerShell itself is unavailable.
+
+### Update DNS for an existing scope
+
+```
+PATCH /scopes/10.20.120.0/dns
+```
+
+```json
+{
+  "dns_servers": ["10.10.1.5", "10.10.1.6"],
+  "dns_domain": "corp.local"
+}
+```
+
+`dns_domain` is optional — omit it to leave the current suffix unchanged.
+
+```json
+{
+  "scope_id": "10.20.120.0",
+  "dns_servers": ["10.10.1.5", "10.10.1.6"],
+  "dns_domain": "corp.local",
+  "success": true,
+  "error": null
+}
+```
+
 ### Response codes
 
 | Code | Meaning |
 |---|---|
+| `200` | Request processed (check `success` field in body for DNS/exists results) |
 | `201` | Scope created, all steps succeeded |
 | `207` | Scope partially created (at least one step failed) |
 | `422` | Invalid request payload |
@@ -125,7 +165,8 @@ src/
         ├── health.py
         ├── scopes.py
         ├── exclusions.py
-        └── failover.py
+        ├── failover.py
+        └── dns.py
 tests/
     ├── test_validators.py  # Pure unit tests (no Windows needed)
     ├── test_schemas.py     # Pydantic validation tests (no Windows needed)

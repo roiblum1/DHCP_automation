@@ -151,6 +151,32 @@ class DHCPScopeRequest(BaseModel):
 
 
 # --------------------------------------------------------------------------- #
+#  DNS update
+# --------------------------------------------------------------------------- #
+
+class DNSUpdateRequest(BaseModel):
+    dns_servers: list[IPv4Address] = Field(min_length=1, description="One or more DNS server IPs")
+    dns_domain: Optional[str] = Field(default=None, description="DNS suffix (option 015)")
+
+
+class DNSUpdateResponse(BaseModel):
+    scope_id: str
+    dns_servers: list[str]
+    dns_domain: Optional[str]
+    success: bool
+    error: Optional[str] = None
+
+
+# --------------------------------------------------------------------------- #
+#  Scope existence check
+# --------------------------------------------------------------------------- #
+
+class ScopeExistsResponse(BaseModel):
+    scope_id: str
+    exists: bool
+
+
+# --------------------------------------------------------------------------- #
 #  Response models
 # --------------------------------------------------------------------------- #
 

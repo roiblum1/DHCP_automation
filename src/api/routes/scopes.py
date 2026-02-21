@@ -4,7 +4,7 @@ from fastapi import APIRouter, HTTPException, status
 from fastapi.responses import JSONResponse
 
 from core.decorators import http_response, log_route
-from models.schemas import DHCPScopeRequest, DHCPScopeResponse
+from models.schemas import DHCPScopeRequest, DHCPScopeResponse, ScopeExistsResponse
 from services import executor
 from services.executor import DHCPProvisioner
 
@@ -78,6 +78,21 @@ async def get_scope(scope_id: str):
         r = await executor.run_powershell(cmd)
         data[key] = r.stdout if r.success else {"error": r.stderr}
     return data
+
+
+@router.get(
+    "/{scope_id}/exists",
+    response_model=ScopeExistsResponse,
+    summary="Check whether a scope exists for a given network segment",
+)
+@log_route
+@http_response
+async def scope_exists(scope_id: str):
+    result = await executor.run_powershell(f"Get-DhcpServerv4Scope -ScopeId {scope_id}")
+    # rc < 0 means powershell.exe is unavailable (not a "not found" answer)
+    if result.return_code < 0:
+        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=result.stderr)
+    return ScopeExistsResponse(scope_id=scope_id, exists=result.success)
 
 
 @router.delete("/{scope_id}", summary="Remove a DHCP scope")
