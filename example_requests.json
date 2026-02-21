@@ -1,0 +1,53 @@
+{
+  "minimal_request_uses_all_defaults": {
+    "_comment": "Only required fields. DNS, exclusions, lease come from defaults.py",
+    "scope_name": "VLAN-120-Engineering",
+    "network": "10.20.120.0",
+    "subnet_mask": "255.255.255.0",
+    "start_range": "10.20.120.50",
+    "end_range": "10.20.120.240",
+    "gateway": "10.20.120.1",
+    "failover": {}
+  },
+
+  "full_request_overrides_everything": {
+    "scope_name": "VLAN-200-DMZ",
+    "network": "10.30.200.0",
+    "subnet_mask": "255.255.255.0",
+    "start_range": "10.30.200.20",
+    "end_range": "10.30.200.230",
+    "lease_duration_days": 4,
+    "description": "DMZ segment VLAN 200",
+    "gateway": "10.30.200.1",
+    "dns_servers": ["10.10.2.10", "10.10.2.11"],
+    "dns_domain": "dmz.lab.local",
+    "exclusions": [
+      { "start_address": "10.30.200.1", "end_address": "10.30.200.5" },
+      { "start_address": "10.30.200.245", "end_address": "10.30.200.254" }
+    ],
+    "failover": {
+      "partner_server": "dhcp02.lab.local",
+      "relationship_name": "FO-DMZ-200",
+      "mode": "HotStandby",
+      "server_role": "Active",
+      "reserve_percent": 10,
+      "max_client_lead_time_minutes": 15,
+      "shared_secret": "Sup3rS3cret!"
+    }
+  },
+
+  "load_balance_example": {
+    "scope_name": "VLAN-300-Guests",
+    "network": "10.40.0.0",
+    "subnet_mask": "255.255.254.0",
+    "start_range": "10.40.0.20",
+    "end_range": "10.40.1.240",
+    "gateway": "10.40.0.1",
+    "failover": {
+      "partner_server": "dhcp02.lab.local",
+      "mode": "LoadBalance",
+      "load_balance_percent": 60,
+      "max_client_lead_time_minutes": 30
+    }
+  }
+}
