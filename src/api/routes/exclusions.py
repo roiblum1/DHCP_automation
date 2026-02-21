@@ -3,7 +3,7 @@
 from fastapi import APIRouter, HTTPException
 
 from core.decorators import http_response, log_route
-from services.executor import run_powershell
+from services import executor
 
 router = APIRouter(prefix="/scopes", tags=["exclusions"])
 
@@ -12,7 +12,7 @@ router = APIRouter(prefix="/scopes", tags=["exclusions"])
 @log_route
 @http_response
 async def add_exclusion(scope_id: str, start: str, end: str):
-    result = await run_powershell(
+    result = await executor.run_powershell(
         f"Add-DhcpServerv4ExclusionRange -ScopeId {scope_id} -StartRange {start} -EndRange {end}"
     )
     if not result.success:
@@ -24,7 +24,7 @@ async def add_exclusion(scope_id: str, start: str, end: str):
 @log_route
 @http_response
 async def remove_exclusion(scope_id: str, start: str, end: str):
-    result = await run_powershell(
+    result = await executor.run_powershell(
         f"Remove-DhcpServerv4ExclusionRange -ScopeId {scope_id} -StartRange {start} -EndRange {end}"
     )
     if not result.success:

@@ -50,8 +50,10 @@ class TestDHCPScopeRequest:
             DHCPScopeRequest(**{**MINIMAL, "start_range": "10.20.120.240", "end_range": "10.20.120.50"})
 
     def test_range_outside_network_raises(self):
+        # end_range is outside the /24 but still > start_range, so the network
+        # check fires (not the range-order check which would give a different message)
         with pytest.raises(ValidationError, match="outside"):
-            DHCPScopeRequest(**{**MINIMAL, "start_range": "10.20.121.1"})
+            DHCPScopeRequest(**{**MINIMAL, "end_range": "10.20.121.1"})
 
     def test_default_dns_applied(self):
         req = DHCPScopeRequest(**MINIMAL)

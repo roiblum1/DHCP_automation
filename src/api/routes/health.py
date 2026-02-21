@@ -4,7 +4,7 @@ from fastapi import APIRouter, status
 from fastapi.responses import JSONResponse
 
 from core.decorators import http_response, log_route
-from services.executor import run_powershell
+from services import executor
 
 router = APIRouter(tags=["health"])
 
@@ -14,7 +14,7 @@ router = APIRouter(tags=["health"])
 @http_response
 async def health():
     """Return 200 if the DHCP service is reachable, 503 otherwise."""
-    result = await run_powershell("Get-DhcpServerSetting | Select-Object -Property IsDomainJoined")
+    result = await executor.run_powershell("Get-DhcpServerSetting | Select-Object -Property IsDomainJoined")
     if not result.success:
         return JSONResponse(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,

@@ -5,7 +5,8 @@ from fastapi.responses import JSONResponse
 
 from core.decorators import http_response, log_route
 from models.schemas import DHCPScopeRequest, DHCPScopeResponse
-from services.executor import DHCPProvisioner, run_powershell
+from services import executor
+from services.executor import DHCPProvisioner
 
 router = APIRouter(prefix="/scopes", tags=["scopes"])
 
@@ -54,7 +55,7 @@ async def create_scope(req: DHCPScopeRequest):
 @log_route
 @http_response
 async def list_scopes():
-    result = await run_powershell(
+    result = await executor.run_powershell(
         "Get-DhcpServerv4Scope | Select-Object ScopeId, Name, SubnetMask, StartRange, EndRange, State "
         "| ConvertTo-Json -Compress"
     )
@@ -74,7 +75,7 @@ async def get_scope(scope_id: str):
     }
     data = {}
     for key, cmd in commands.items():
-        r = await run_powershell(cmd)
+        r = await executor.run_powershell(cmd)
         data[key] = r.stdout if r.success else {"error": r.stderr}
     return data
 
@@ -83,7 +84,7 @@ async def get_scope(scope_id: str):
 @log_route
 @http_response
 async def delete_scope(scope_id: str):
-    result = await run_powershell(f"Remove-DhcpServerv4Scope -ScopeId {scope_id} -Force")
+    result = await executor.run_powershell(f"Remove-DhcpServerv4Scope -ScopeId {scope_id} -Force")
     if not result.success:
         raise HTTPException(status_code=500, detail=result.stderr)
     return {"deleted": scope_id}
